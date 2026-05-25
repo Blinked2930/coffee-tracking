@@ -86,19 +86,43 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
   }, [userLogs]);
 
   const displayUsername = (user as any).username || user.name.toLowerCase().replace(/\s/g, '');
+  
+  const joinDateStr = user.created_at 
+    ? new Date(user.created_at).toLocaleDateString(lang === 'sq' ? 'sq-AL' : 'en-US', { month: 'short', year: 'numeric' })
+    : null;
 
   return (
     <div className="px-4 pt-8 pb-24 max-w-lg mx-auto bg-gray-50 min-h-screen">
       
-      <div className="flex flex-col items-center mb-8">
-        <div className="w-24 h-24 rounded-[2rem] bg-gradient-to-tr from-amber-400 to-amber-500 text-white font-black flex items-center justify-center text-4xl shadow-lg shadow-amber-500/20 border-4 border-white mb-4 rotate-3">
+      <div className="flex flex-col items-center mb-8 relative">
+        <div className="w-24 h-24 rounded-[2rem] bg-gradient-to-tr from-amber-400 to-amber-500 text-white font-black flex items-center justify-center text-4xl shadow-lg shadow-amber-500/20 border-4 border-white mb-4 rotate-3 relative">
+          {insights.total >= 100 && (
+            <div className="absolute -top-3 -right-3 w-10 h-10 bg-gradient-to-br from-yellow-300 via-yellow-400 to-amber-500 rounded-full border-2 border-white shadow-sm flex items-center justify-center transform rotate-12 z-10" title="Kafe Legend">
+              <span className="text-xl drop-shadow-sm">👑</span>
+            </div>
+          )}
           {user.name.charAt(0)}
         </div>
         <h1 className="text-3xl font-black text-gray-900 tracking-tight mt-2 leading-none">{user.name}</h1>
         <p className="font-bold text-gray-400 text-sm mt-1 tracking-wide">@{displayUsername}</p>
-        <p className="font-bold text-amber-600 uppercase tracking-widest text-xs mt-2">
-          {insights.total} {lang === 'sq' ? 'Kafe të rregjistruara' : 'Kafes Logged'}
-        </p>
+        
+        {joinDateStr && (
+          <p className="text-xs font-bold text-gray-400 mt-1 flex items-center gap-1">
+            <Clock size={12} className="text-gray-300" />
+            {lang === 'sq' ? 'U bashkua në ' : 'Joined '} {joinDateStr}
+          </p>
+        )}
+        
+        <div className="flex items-center gap-2 mt-3">
+          <p className="font-bold text-amber-600 uppercase tracking-widest text-xs">
+            {insights.total} {lang === 'sq' ? 'Kafe të rregjistruara' : 'Kafes Logged'}
+          </p>
+          {insights.total >= 100 && (
+            <span className="px-2 py-0.5 bg-gradient-to-r from-yellow-100 to-amber-100 text-amber-800 text-[9px] font-black rounded-full border border-yellow-200/50 uppercase tracking-widest shadow-sm">
+              Legend
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 mb-8">

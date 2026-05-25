@@ -36,6 +36,7 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
   const [isAddingDetails, setIsAddingDetails] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [isHundred, setIsHundred] = useState(false);
   
   const [permissionStatus, setPermissionStatus] = useState<NotificationPermission | 'default'>('default');
   const [showNotificationPrompt, setShowNotificationPrompt] = useState(false);
@@ -153,13 +154,46 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
       return;
     }
 
+    const { count } = await supabase.from('kafes')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id);
+
     setIsSaving(false);
     setShowSuccess(true);
-    confetti({ particleCount: 150, spread: 70, origin: { y: 0.45 }, colors: ['#f59e0b', '#fbbf24', '#fcd34d', '#ffffff'], disableForReducedMotion: true });
+    
+    if (count === 100) {
+      setIsHundred(true);
+      const duration = 3000;
+      const end = Date.now() + duration;
+
+      const frame = () => {
+        confetti({
+          particleCount: 7,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0, y: 0.8 },
+          colors: ['#f59e0b', '#fbbf24', '#fcd34d', '#ffffff']
+        });
+        confetti({
+          particleCount: 7,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1, y: 0.8 },
+          colors: ['#f59e0b', '#fbbf24', '#fcd34d', '#ffffff']
+        });
+
+        if (Date.now() < end) {
+          requestAnimationFrame(frame);
+        }
+      };
+      frame();
+    } else {
+      confetti({ particleCount: 150, spread: 70, origin: { y: 0.45 }, colors: ['#f59e0b', '#fbbf24', '#fcd34d', '#ffffff'], disableForReducedMotion: true });
+    }
 
     setTimeout(() => {
-      setShowSuccess(false); setLocation(''); setNotes(''); setRating(0); setIsAddingDetails(false); setSelectedType(null); setPhotoFile(null); onKafeLogged();
-    }, 2500);
+      setShowSuccess(false); setIsHundred(false); setLocation(''); setNotes(''); setRating(0); setIsAddingDetails(false); setSelectedType(null); setPhotoFile(null); onKafeLogged();
+    }, count === 100 ? 4000 : 2500);
   };
 
   return (
@@ -235,8 +269,17 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
             {showSuccess && (
               <>
                 <div className="absolute inset-0 rounded-full border-4 border-white/40 border-dashed animate-[spin_10s_linear_infinite]" />
-                <span className="text-5xl mb-1 drop-shadow-md animate-bounce">🎉</span>
-                <span className="text-white text-2xl font-black tracking-wider drop-shadow-md mt-1">{t('done')}</span>
+                <span className={clsx("mb-1 drop-shadow-md animate-bounce", isHundred ? "text-6xl" : "text-5xl")}>
+                  {isHundred ? '👑' : '🎉'}
+                </span>
+                <span className="text-white text-2xl font-black tracking-wider drop-shadow-md mt-1">
+                  {isHundred ? 'LEGEND' : t('done')}
+                </span>
+                {isHundred && (
+                  <span className="text-yellow-200 font-black uppercase tracking-[0.2em] text-[10px] mt-2 animate-pulse">
+                    100 Kafes Reached!
+                  </span>
+                )}
               </>
             )}
 

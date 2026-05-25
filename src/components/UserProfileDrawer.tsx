@@ -1,9 +1,10 @@
 import { useMemo, useState, useEffect } from 'react';
 import { User, KafeLog } from '../types';
-import { X, Star, Coffee, Clock, MessageCircle, MapPin } from 'lucide-react';
+import { X, Star, Coffee, Clock, MessageCircle, MapPin, CalendarDays } from 'lucide-react';
 import ReactionBar from './ReactionBar';
 import CommentsDrawer from './CommentsDrawer';
 import { supabase } from '../lib/supabase';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface UserProfileDrawerProps {
   user: User;
@@ -15,6 +16,9 @@ interface UserProfileDrawerProps {
 export default function UserProfileDrawer({ user, currentUser, getUserMap, onClose }: UserProfileDrawerProps) {
   const [userLogs, setUserLogs] = useState<KafeLog[]>([]);
   const [commentingOnLog, setCommentingOnLog] = useState<KafeLog | null>(null);
+  
+  const languageContext = useLanguage();
+  const lang = languageContext?.lang || 'en';
 
   useEffect(() => {
     if (!user?.id) return; // 🚀 FIX: Safely exit if user is somehow undefined
@@ -72,15 +76,41 @@ export default function UserProfileDrawer({ user, currentUser, getUserMap, onClo
         
         <div className="bg-white px-6 pt-6 pb-4 border-b border-gray-100 flex-shrink-0 relative z-10 rounded-t-[2.5rem]">
           <div className="w-12 h-1.5 bg-gray-200 rounded-full mx-auto mb-6" />
-          <div className="flex justify-between items-center">
+          <div className="flex justify-between items-start">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-400 to-amber-500 text-white font-black flex items-center justify-center text-3xl shadow-md border-4 border-white">
-                {/* 🚀 FIX: Safely grab first char */}
-                {(user.name || '?').charAt(0)}
+              <div className="relative">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-400 to-amber-500 text-white font-black flex items-center justify-center text-3xl shadow-md border-4 border-white">
+                  {/* 🚀 FIX: Safely grab first char */}
+                  {(user.name || '?').charAt(0)}
+                </div>
+                {insights.total >= 100 && (
+                  <div className="absolute -top-1 -right-1 w-6 h-6 bg-gradient-to-br from-yellow-300 via-yellow-400 to-amber-500 rounded-full border border-white shadow-sm flex items-center justify-center transform rotate-12 z-10" title="Kafe Legend">
+                    <span className="text-xs drop-shadow-sm">👑</span>
+                  </div>
+                )}
               </div>
               <div>
-                <h2 className="text-2xl font-black text-gray-900 leading-tight">{user.name || 'Unknown User'}</h2>
-                <p className="text-sm font-bold text-amber-600 tracking-wider uppercase">Kafe Log</p>
+                <h2 className="text-2xl font-black text-gray-900 leading-tight flex items-center gap-2">
+                  {user.name || 'Unknown User'}
+                </h2>
+                
+                <div className="flex flex-col gap-0.5 mt-1">
+                  {user.created_at && (
+                    <p className="text-[10px] font-bold text-gray-400 flex items-center gap-1">
+                      <CalendarDays size={10} className="text-gray-300" />
+                      {lang === 'sq' ? 'U bashkua në ' : 'Joined '} 
+                      {new Date(user.created_at).toLocaleDateString(lang === 'sq' ? 'sq-AL' : 'en-US', { month: 'short', year: 'numeric' })}
+                    </p>
+                  )}
+                  <p className="text-xs font-bold text-amber-600 tracking-wider uppercase flex items-center gap-1.5">
+                    {lang === 'sq' ? 'Ditari i Kafeve' : 'Kafe Log'}
+                    {insights.total >= 100 && (
+                      <span className="px-1.5 py-0.5 bg-yellow-100 text-yellow-800 text-[8px] font-black rounded-full uppercase tracking-widest shadow-sm">
+                        Legend
+                      </span>
+                    )}
+                  </p>
+                </div>
               </div>
             </div>
             <button 

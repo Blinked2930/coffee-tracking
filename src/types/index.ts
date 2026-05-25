@@ -1,6 +1,7 @@
 export type User = {
   id: string;
   name: string;
+  created_at: string;
 };
 
 export type KafeType = 'dublo' | 'kafe' | 'turkish kafe' | 'macchiato' | 'cappicino' | 'macchiato_cappicino' | 'freddo' | 'cai' | 'bottled_energy' | 'canned_coffee' | 'energy_drink' | 'other';

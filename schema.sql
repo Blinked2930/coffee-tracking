@@ -75,3 +75,25 @@ ALTER TABLE kafes ADD COLUMN rating INTEGER CHECK (rating >= 1 AND rating <= 8);
 
 -- Add Rating Column
 ALTER TABLE kafes ADD COLUMN rating INTEGER CHECK (rating >= 1 AND rating <= 8);
+
+-- --------------------------------------------------------
+-- REACTIONS
+-- --------------------------------------------------------
+
+-- Create reactions table
+CREATE TABLE IF NOT EXISTS reactions (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  kafe_id UUID REFERENCES kafes(id) ON DELETE CASCADE NOT NULL,
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE NOT NULL,
+  emoji TEXT NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
+  UNIQUE(kafe_id, user_id, emoji)
+);
+
+ALTER TABLE reactions ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow anon select reactions" ON reactions FOR SELECT USING (true);
+CREATE POLICY "Allow anon insert reactions" ON reactions FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow anon delete reactions" ON reactions FOR DELETE USING (true);
+
+-- Enable Realtime for the reactions table
+alter publication supabase_realtime add table reactions;
