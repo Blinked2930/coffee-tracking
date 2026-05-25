@@ -87,9 +87,8 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
 
   const displayUsername = (user as any).username || user.name.toLowerCase().replace(/\s/g, '');
   
-  const assumedDate = user.created_at || (userLogs.length > 0 ? userLogs[userLogs.length - 1].created_at : null);
-  const joinDateStr = assumedDate 
-    ? new Date(assumedDate).toLocaleDateString(lang === 'sq' ? 'sq-AL' : 'en-US', { month: 'short', year: 'numeric' })
+  const joinDateStr = user.created_at 
+    ? new Date(user.created_at).toLocaleDateString(lang === 'sq' ? 'sq-AL' : 'en-US', { month: 'short', year: 'numeric' })
     : null;
 
   return (
