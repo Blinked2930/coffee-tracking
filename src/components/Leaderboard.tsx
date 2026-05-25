@@ -8,7 +8,7 @@ import { supabase } from '../lib/supabase';
 
 interface LeaderboardProps {
   currentUser: User;
-  getUserMap: (id: string) => User | undefined; 
+  getUserMap: (id: string) => User | undefined;
 }
 
 export default function Leaderboard({ currentUser, getUserMap }: LeaderboardProps) {
@@ -16,10 +16,10 @@ export default function Leaderboard({ currentUser, getUserMap }: LeaderboardProp
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [globalScores, setGlobalScores] = useState<any[]>([]);
   const [monthlyScores, setMonthlyScores] = useState<any[]>([]);
-  
+
   const [scope, setScope] = useState<'friends' | 'global'>('friends');
   const [timeframe, setTimeframe] = useState<'monthly' | 'all_time'>('monthly');
-  
+
   const [friendships, setFriendships] = useState<any[]>([]);
   const [showFriendsModal, setShowFriendsModal] = useState(false);
 
@@ -39,7 +39,7 @@ export default function Leaderboard({ currentUser, getUserMap }: LeaderboardProp
       .from('leaderboard_scores')
       .select('*')
       .order('total_kafes', { ascending: false });
-      
+
     if (scores) {
       const filteredGlobal = scores.filter(user => user.name !== 'Ghost' && user.name !== 'TestUser');
       setGlobalScores(filteredGlobal);
@@ -49,7 +49,7 @@ export default function Leaderboard({ currentUser, getUserMap }: LeaderboardProp
     // 2. Fetch Rolling 30-Day Global Scores (Background)
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    
+
     const { data: recentKafes } = await supabase
       .from('kafes')
       .select('user_id')
@@ -70,8 +70,8 @@ export default function Leaderboard({ currentUser, getUserMap }: LeaderboardProp
         total_kafes: counts[uid],
         name: userMap.get(uid) || 'Unknown'
       }))
-      .filter(u => u.name !== 'Unknown' && u.name !== 'Ghost' && u.name !== 'TestUser')
-      .sort((a, b) => b.total_kafes - a.total_kafes);
+        .filter(u => u.name !== 'Unknown' && u.name !== 'Ghost' && u.name !== 'TestUser')
+        .sort((a, b) => b.total_kafes - a.total_kafes);
 
       setMonthlyScores(monthlyRanked);
       localStorage.setItem('kafe_leaderboard_monthly', JSON.stringify(monthlyRanked));
@@ -82,7 +82,7 @@ export default function Leaderboard({ currentUser, getUserMap }: LeaderboardProp
       .from('friendships')
       .select('*')
       .or(`requester_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`);
-      
+
     if (friends) {
       setFriendships(friends);
       localStorage.setItem('kafe_friendships', JSON.stringify(friends));
@@ -98,7 +98,7 @@ export default function Leaderboard({ currentUser, getUserMap }: LeaderboardProp
     .map(f => f.requester_id === currentUser.id ? f.receiver_id : f.requester_id);
 
   const baseScores = timeframe === 'monthly' ? monthlyScores : globalScores;
-  
+
   let visibleUsers = [];
   if (scope === 'friends') {
     visibleUsers = baseScores.filter(u => acceptedFriendIds.includes(u.user_id) || u.user_id === currentUser.id);
@@ -110,7 +110,7 @@ export default function Leaderboard({ currentUser, getUserMap }: LeaderboardProp
 
   return (
     <div className="p-4 sm:p-6 pb-24 max-w-2xl mx-auto">
-      
+
       <div className="mb-6 flex justify-between items-start">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center">
@@ -121,8 +121,8 @@ export default function Leaderboard({ currentUser, getUserMap }: LeaderboardProp
             <p className="text-sm text-gray-500">{t('leaderboardSub')}</p>
           </div>
         </div>
-        
-        <button 
+
+        <button
           onClick={() => setShowFriendsModal(true)}
           className="w-12 h-12 bg-white border border-gray-100 text-gray-600 rounded-2xl flex flex-col items-center justify-center shadow-sm hover:border-amber-200 active:scale-95 transition-all relative shrink-0"
         >
@@ -195,9 +195,9 @@ export default function Leaderboard({ currentUser, getUserMap }: LeaderboardProp
           const isFriendOrMe = acceptedFriendIds.includes(user.user_id) || user.user_id === currentUser.id;
 
           return (
-            <div 
-              key={user.user_id} 
-              className="relative group cursor-pointer" 
+            <div
+              key={user.user_id}
+              className="relative group cursor-pointer"
               onClick={() => {
                 if (isFriendOrMe) {
                   const fullUser = getUserMap(user.user_id);
@@ -213,31 +213,31 @@ export default function Leaderboard({ currentUser, getUserMap }: LeaderboardProp
                 <div className="w-10 h-10 rounded-full bg-gray-50 text-gray-600 font-bold flex items-center justify-center text-sm flex-shrink-0 border border-gray-100">
                   {user.name?.charAt(0) || '?'}
                 </div>
-                
+
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-end mb-1.5 gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span className="font-bold text-gray-900 truncate">{user.name}</span>
-                      
+
                       {user.user_id === currentUser.id && (
                         <span className="ml-1 text-[9px] font-black bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-md uppercase tracking-wider shrink-0">
                           {lang === 'sq' ? 'Ti' : 'You'}
                         </span>
                       )}
-                      
+
                       {!isFriendOrMe && <Lock size={12} strokeWidth={2.5} className="text-gray-300 shrink-0" />}
                     </div>
                     <span className="font-black text-amber-600 tabular-nums shrink-0">{Number(user.total_kafes)}</span>
                   </div>
                   <div className="h-2 w-full bg-gray-50 rounded-full overflow-hidden border border-gray-100">
-                    <div 
+                    <div
                       className="h-full bg-gradient-to-r from-amber-400 to-amber-500 rounded-full transition-all duration-1000 ease-out"
                       style={{ width: `${(Number(user.total_kafes) / maxCount) * 100}%` }}
                     />
                   </div>
                 </div>
               </div>
-              
+
               {index === 0 && (
                 <div className="absolute inset-0 bg-yellow-400/10 rounded-2xl blur-xl -z-10" />
               )}
@@ -247,18 +247,18 @@ export default function Leaderboard({ currentUser, getUserMap }: LeaderboardProp
       </div>
 
       {selectedUser && (
-        <UserProfileDrawer 
-          user={selectedUser} 
+        <UserProfileDrawer
+          user={selectedUser}
           currentUser={currentUser}
-          getUserMap={getUserMap} 
-          onClose={() => setSelectedUser(null)} 
+          getUserMap={getUserMap}
+          onClose={() => setSelectedUser(null)}
         />
       )}
 
       {showFriendsModal && (
-        <ManageFriendsModal 
-          currentUser={currentUser} 
-          onClose={() => setShowFriendsModal(false)} 
+        <ManageFriendsModal
+          currentUser={currentUser}
+          onClose={() => setShowFriendsModal(false)}
         />
       )}
     </div>
