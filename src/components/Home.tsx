@@ -37,14 +37,14 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [isHundred, setIsHundred] = useState(false);
-  
+
   const [permissionStatus, setPermissionStatus] = useState<NotificationPermission | 'default'>('default');
   const [showNotificationPrompt, setShowNotificationPrompt] = useState(false);
-  
+
   const [location, setLocation] = useState('');
   const [notes, setNotes] = useState('');
   const [rating, setRating] = useState<number>(0);
-  
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
 
@@ -98,8 +98,8 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
           userVisibleOnly: true,
           applicationServerKey: urlBase64ToUint8Array(vapidPublicKey)
         });
-        await supabase.from('push_subscriptions').upsert({ 
-          user_id: user.id, subscription: JSON.parse(JSON.stringify(subscription)) 
+        await supabase.from('push_subscriptions').upsert({
+          user_id: user.id, subscription: JSON.parse(JSON.stringify(subscription))
         }, { onConflict: 'user_id' });
       } else if (permission === "denied") {
         localStorage.setItem('kafe_notifications_declined', 'true');
@@ -113,29 +113,29 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
     if (!selectedType) return;
     setIsSaving(true);
     let uploadedPhotoUrl = null;
-    
+
     if (photoFile) {
       try {
         const options = {
-          maxSizeMB: 0.4,          
-          maxWidthOrHeight: 1024,  
-          useWebWorker: true       
+          maxSizeMB: 0.4,
+          maxWidthOrHeight: 1024,
+          useWebWorker: true
         };
-        
+
         console.log(`Original file size: ${(photoFile.size / 1024 / 1024).toFixed(2)} MB`);
         const compressedFile = await imageCompression(photoFile, options);
         console.log(`Compressed file size: ${(compressedFile.size / 1024 / 1024).toFixed(2)} MB`);
 
         const fileExt = compressedFile.name.split('.').pop() || 'jpg';
         const fileName = `${user.id}-${Math.random()}.${fileExt}`;
-        
+
         const { data: uploadData, error: uploadError } = await supabase.storage
           .from('kafes')
           .upload(fileName, compressedFile, {
             cacheControl: '31536000', // 🚀 FIX: Tell browsers to cache this for 1 year!
             upsert: false
           });
-          
+
         if (!uploadError && uploadData) {
           uploadedPhotoUrl = supabase.storage.from('kafes').getPublicUrl(fileName).data.publicUrl;
         }
@@ -143,11 +143,11 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
         console.error('Error compressing or uploading image:', error);
       }
     }
-    
+
     const { error } = await supabase.from('kafes').insert({
       user_id: user.id, type: selectedType, location: location || null, notes: notes || null, photo_url: uploadedPhotoUrl, rating: rating > 0 ? rating : null
     });
-    
+
     if (error) {
       console.error(error);
       setIsSaving(false);
@@ -160,7 +160,7 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
 
     setIsSaving(false);
     setShowSuccess(true);
-    
+
     if (count === 100) {
       setIsHundred(true);
       const duration = 3000;
@@ -198,7 +198,7 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
 
   return (
     <div className="fixed inset-0 w-full bg-gray-50/30 overflow-hidden flex flex-col pb-[125px]">
-      
+
       {showNotificationPrompt && (
         <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-md z-[100] flex items-center justify-center p-6 transition-all">
           <div className="bg-white rounded-[2.5rem] p-8 max-w-sm w-full shadow-2xl text-center transform transition-all animate-in zoom-in-95 duration-200">
@@ -209,8 +209,8 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
               {currentLang === 'sq' ? 'Qëndro i Informuar' : 'Stay in the Loop'}
             </h2>
             <p className="text-gray-500 mb-8 text-sm font-medium leading-relaxed">
-              {currentLang === 'sq' 
-                ? 'Merr njoftime kur dikush rregjistron një kafe.' 
+              {currentLang === 'sq'
+                ? 'Merr njoftime kur dikush rregjistron një kafe.'
                 : 'Get notified instantly when the cohort logs a Kafe.'}
             </p>
             <div className="space-y-3">
@@ -231,7 +231,7 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
       )}
 
       <div className="flex-1 w-full max-w-sm mx-auto flex flex-col items-center justify-center px-5">
-        
+
         <div className="flex justify-center w-full mb-5 sm:mb-6 shrink-0">
           <button
             onClick={handleLogKafe}
@@ -240,7 +240,7 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
               "relative w-44 h-44 sm:w-48 sm:h-48 rounded-full flex flex-col items-center justify-center transition-all duration-300 disabled:opacity-100 shrink-0",
               !selectedType && !showSuccess
                 ? "bg-white border-[3px] border-dashed border-gray-200 text-gray-400 scale-95 shadow-sm"
-                : showSuccess 
+                : showSuccess
                   ? "bg-gradient-to-tr from-green-400 to-emerald-400 shadow-[0_15px_40px_rgba(52,211,153,0.4)] scale-105 border-0"
                   : "bg-gradient-to-tr from-amber-400 to-amber-300 shadow-[0_15px_40px_rgba(251,191,36,0.35)] hover:shadow-[0_20px_50px_rgba(251,191,36,0.4)] active:scale-95 border-0"
             )}
@@ -333,7 +333,7 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
             ))}
           </div>
 
-          <button 
+          <button
             onClick={() => setIsAddingDetails(true)}
             className="w-auto px-6 py-3 rounded-full bg-white text-gray-400 hover:text-gray-600 font-bold shadow-sm border border-gray-100 active:scale-95 transition-all text-[10px] uppercase tracking-[0.15em]"
           >
@@ -342,11 +342,11 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
         </div>
 
       </div>
-      
+
       {isAddingDetails && (
         <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-[100]" onClick={() => setIsAddingDetails(false)} />
       )}
-      
+
       <div className={clsx(
         "fixed bottom-0 left-0 right-0 bg-white rounded-t-[2.5rem] shadow-[0_-10px_50px_rgba(0,0,0,0.15)] z-[101] transition-transform duration-300 ease-out p-6 sm:p-8 border-t border-gray-100 max-w-2xl mx-auto flex flex-col pb-[120px]",
         isAddingDetails ? "translate-y-0" : "translate-y-[120%]"
@@ -358,12 +358,12 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
         <div className="space-y-4">
           <div className="flex items-center gap-3 bg-gray-50 p-4 rounded-2xl focus-within:ring-2 focus-within:ring-amber-500/20 focus-within:bg-white transition-colors border border-transparent focus-within:border-amber-200">
             <MapPin className="text-amber-400" size={20} />
-            <input 
-              type="text" 
-              value={location} 
-              onChange={e => setLocation(e.target.value)} 
-              placeholder={t('cafeName')} 
-              className="bg-transparent outline-none w-full text-gray-800 placeholder:text-gray-400 font-bold text-sm" 
+            <input
+              type="text"
+              value={location}
+              onChange={e => setLocation(e.target.value)}
+              placeholder={t('cafeName')}
+              className="bg-transparent outline-none w-full text-gray-800 placeholder:text-gray-400 font-bold text-sm"
             />
           </div>
           <div className="flex gap-4">
@@ -372,13 +372,13 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
               <Camera size={20} className={photoFile ? "text-amber-500" : "text-gray-300"} /> {photoFile ? t('photoAttached') : t('uploadPhoto')}
             </button>
             <div className="flex-[1.2] flex items-start gap-3 bg-gray-50 p-4 rounded-2xl focus-within:ring-2 focus-within:ring-amber-500/20 focus-within:bg-white transition-colors border border-transparent focus-within:border-amber-200">
-               <Type className="text-amber-400 shrink-0 mt-0.5" size={18} />
-               <textarea 
-                 value={notes} 
-                 onChange={e => setNotes(e.target.value)} 
-                 placeholder={t('notes')} 
-                 className="bg-transparent outline-none w-full text-gray-800 placeholder:text-gray-400 text-sm font-medium resize-none h-full min-h-[60px]" 
-               />
+              <Type className="text-amber-400 shrink-0 mt-0.5" size={18} />
+              <textarea
+                value={notes}
+                onChange={e => setNotes(e.target.value)}
+                placeholder={t('notes')}
+                className="bg-transparent outline-none w-full text-gray-800 placeholder:text-gray-400 text-sm font-medium resize-none h-full min-h-[60px]"
+              />
             </div>
           </div>
         </div>

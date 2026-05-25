@@ -9,7 +9,7 @@ import { supabase } from '../lib/supabase';
 
 interface ProfileProps {
   user: User;
-  getUserMap: (id: string) => User | undefined; 
+  getUserMap: (id: string) => User | undefined;
   onLogout: () => void;
 }
 
@@ -69,7 +69,7 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
 
     const hourCounts = userLogs.reduce((acc, log) => {
       const date = new Date(log.created_at);
-      const hour = date.getHours(); 
+      const hour = date.getHours();
       acc[hour] = (acc[hour] || 0) + 1;
       return acc;
     }, {} as Record<number, number>);
@@ -86,14 +86,14 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
   }, [userLogs]);
 
   const displayUsername = (user as any).username || user.name.toLowerCase().replace(/\s/g, '');
-  
-  const joinDateStr = user.created_at 
+
+  const joinDateStr = user.created_at
     ? new Date(user.created_at).toLocaleDateString(lang === 'sq' ? 'sq-AL' : 'en-US', { month: 'short', year: 'numeric' })
     : null;
 
   return (
     <div className="px-4 pt-8 pb-24 max-w-lg mx-auto bg-gray-50 min-h-screen">
-      
+
       <div className="flex flex-col items-center mb-8 relative">
         <div className="w-24 h-24 rounded-[2rem] bg-gradient-to-tr from-amber-400 to-amber-500 text-white font-black flex items-center justify-center text-4xl shadow-lg shadow-amber-500/20 border-4 border-white mb-4 rotate-3 relative">
           {insights.total >= 100 && (
@@ -105,14 +105,14 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
         </div>
         <h1 className="text-3xl font-black text-gray-900 tracking-tight mt-2 leading-none">{user.name}</h1>
         <p className="font-bold text-gray-400 text-sm mt-1 tracking-wide">@{displayUsername}</p>
-        
+
         {joinDateStr && (
           <p className="text-xs font-bold text-gray-400 mt-1 flex items-center gap-1">
             <Clock size={12} className="text-gray-300" />
             {lang === 'sq' ? 'U bashkua në ' : 'Joined '} {joinDateStr}
           </p>
         )}
-        
+
         <div className="flex items-center gap-2 mt-3">
           <p className="font-bold text-amber-600 uppercase tracking-widest text-xs">
             {insights.total} {lang === 'sq' ? 'Kafe të rregjistruara' : 'Kafes Logged'}
@@ -153,15 +153,15 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
 
       <div className="space-y-3 mb-8">
         {/* NEW NATIVE SHARE BUTTON */}
-        <button 
+        <button
           onClick={handleShare}
           className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-gradient-to-r from-amber-400 to-amber-500 text-amber-950 rounded-2xl font-black uppercase tracking-widest active:scale-95 transition-all shadow-md shadow-amber-500/20 text-xs"
         >
-          <ShareIcon size={16} className="opacity-80" /> 
+          <ShareIcon size={16} className="opacity-80" />
           {lang === 'sq' ? 'Fto miq' : 'Invite Friends'}
         </button>
 
-        <button 
+        <button
           onClick={toggleLang}
           className="w-full flex items-center justify-between px-6 py-4 bg-white border border-gray-100 shadow-sm rounded-2xl active:scale-95 transition-all"
         >
@@ -173,7 +173,7 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
           </div>
         </button>
 
-        <button 
+        <button
           onClick={onLogout}
           className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-red-50 text-red-600 rounded-2xl font-black uppercase tracking-widest active:scale-95 transition-all text-xs"
         >
@@ -186,7 +186,7 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
           <Clock size={18} className="text-gray-400" />
           {lang === 'sq' ? 'Historia Ime' : 'My Recent History'}
         </h3>
-        
+
         <div className="space-y-5">
           {userLogs.length === 0 ? (
             <div className="text-center p-8 bg-white rounded-3xl border border-dashed border-gray-200 text-gray-400 text-sm font-medium">
@@ -197,10 +197,10 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
               const date = new Date(log.created_at);
               const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
               const dateStr = date.toLocaleDateString([], { month: 'short', day: 'numeric' });
-              
+
               return (
-                <div 
-                  key={log.id} 
+                <div
+                  key={log.id}
                   className="bg-white p-5 rounded-[2rem] shadow-sm border border-gray-100/80 flex flex-col w-full"
                 >
                   <div className="flex justify-between items-start mb-4">
@@ -229,9 +229,9 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
 
                   {log.photo_url && (
                     <div className="mb-4 overflow-hidden rounded-2xl border border-gray-100/80 shadow-sm">
-                      <img 
-                        src={log.photo_url} 
-                        alt="Kafe moment" 
+                      <img
+                        src={log.photo_url}
+                        alt="Kafe moment"
                         className="w-full h-auto max-h-72 object-cover"
                         loading="lazy"
                       />
@@ -247,7 +247,7 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
                   <ReactionBar kafeId={log.id} currentUser={user} />
 
                   <div className="flex items-center gap-6 mt-1 pt-4 border-t border-gray-50">
-                    <button 
+                    <button
                       onClick={() => setCommentingOnLog(log)}
                       className="flex items-center gap-1.5 text-gray-400 hover:text-amber-500 transition-colors active:scale-95 group"
                     >
@@ -274,15 +274,15 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
           )}
         </div>
       </div>
-      
+
       {editingLog && <EditKafeModal log={editingLog} onClose={() => setEditingLog(null)} />}
-      
+
       {commentingOnLog && (
-        <CommentsDrawer 
-          log={commentingOnLog} 
-          currentUser={user} 
-          getUserMap={getUserMap} 
-          onClose={() => setCommentingOnLog(null)} 
+        <CommentsDrawer
+          log={commentingOnLog}
+          currentUser={user}
+          getUserMap={getUserMap}
+          onClose={() => setCommentingOnLog(null)}
           onUpdateCount={(delta) => handleUpdateCommentCount(commentingOnLog.id, delta)}
         />
       )}
