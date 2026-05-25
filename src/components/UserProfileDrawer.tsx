@@ -95,13 +95,11 @@ export default function UserProfileDrawer({ user, currentUser, getUserMap, onClo
                 </h2>
                 
                 <div className="flex flex-col gap-0.5 mt-1">
-                  {user.created_at && (
-                    <p className="text-[10px] font-bold text-gray-400 flex items-center gap-1">
-                      <CalendarDays size={10} className="text-gray-300" />
-                      {lang === 'sq' ? 'U bashkua në ' : 'Joined '} 
-                      {new Date(user.created_at).toLocaleDateString(lang === 'sq' ? 'sq-AL' : 'en-US', { month: 'short', year: 'numeric' })}
-                    </p>
-                  )}
+                  <p className="text-[10px] font-bold text-gray-400 flex items-center gap-1">
+                    <CalendarDays size={10} className="text-gray-300" />
+                    {lang === 'sq' ? 'U bashkua në ' : 'Joined '} 
+                    {user.created_at ? new Date(user.created_at).toLocaleDateString(lang === 'sq' ? 'sq-AL' : 'en-US', { month: 'short', year: 'numeric' }) : 'Unknown Date'}
+                  </p>
                   <p className="text-xs font-bold text-amber-600 tracking-wider uppercase flex items-center gap-1.5">
                     {lang === 'sq' ? 'Ditari i Kafeve' : 'Kafe Log'}
                     {insights.total >= 100 && (
