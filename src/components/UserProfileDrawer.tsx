@@ -14,6 +14,7 @@ interface UserProfileDrawerProps {
 }
 
 export default function UserProfileDrawer({ user, currentUser, getUserMap, onClose }: UserProfileDrawerProps) {
+  const [isLoading, setIsLoading] = useState(true);
   const [userLogs, setUserLogs] = useState<KafeLog[]>([]);
   const [commentingOnLog, setCommentingOnLog] = useState<KafeLog | null>(null);
 
@@ -35,6 +36,7 @@ export default function UserProfileDrawer({ user, currentUser, getUserMap, onClo
           }));
           setUserLogs(formatted as KafeLog[]);
         }
+        setIsLoading(false);
       });
   }, [user?.id]);
 
@@ -98,7 +100,7 @@ export default function UserProfileDrawer({ user, currentUser, getUserMap, onClo
                   <p className="text-[10px] font-bold text-gray-400 flex items-center gap-1">
                     <CalendarDays size={10} className="text-gray-300" />
                     {lang === 'sq' ? 'U bashkua në ' : 'Joined '}
-                    {user.created_at ? new Date(user.created_at).toLocaleDateString(lang === 'sq' ? 'sq-AL' : 'en-US', { month: 'short', year: 'numeric' }) : 'Unknown Date'}
+                    {user.created_at ? new Date(user.created_at).toLocaleDateString(lang === 'sq' ? 'sq-AL' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Unknown Date'}
                   </p>
                   <p className="text-xs font-bold text-amber-600 tracking-wider uppercase flex items-center gap-1.5">
                     {lang === 'sq' ? 'Ditari i Kafeve' : 'Kafe Log'}
@@ -156,9 +158,13 @@ export default function UserProfileDrawer({ user, currentUser, getUserMap, onClo
             </h3>
 
             <div className="space-y-5 pb-20">
-              {userLogs.length === 0 ? (
+              {isLoading ? (
+                <div className="flex justify-center items-center py-12">
+                  <div className="animate-spin rounded-full h-8 w-8 border-4 border-amber-100 border-t-amber-500"></div>
+                </div>
+              ) : userLogs.length === 0 ? (
                 <div className="text-center p-8 bg-white rounded-3xl border border-dashed border-gray-200 text-gray-400 text-sm font-medium">
-                  No kafes logged yet.
+                  {lang === 'sq' ? 'Nuk ka kafe të rregjistruara ende.' : 'No kafes logged yet.'}
                 </div>
               ) : (
                 userLogs.map((log) => {

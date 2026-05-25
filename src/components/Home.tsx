@@ -37,6 +37,7 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [isHundred, setIsHundred] = useState(false);
+  const [showMilestoneOverlay, setShowMilestoneOverlay] = useState(false);
 
   const [permissionStatus, setPermissionStatus] = useState<NotificationPermission | 'default'>('default');
   const [showNotificationPrompt, setShowNotificationPrompt] = useState(false);
@@ -49,6 +50,25 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
   const [photoFile, setPhotoFile] = useState<File | null>(null);
 
   useEffect(() => {
+    // 🚀 Check if they already hit 100 and show milestone popup once
+    if (user && !localStorage.getItem(`kafe_100_milestone_seen_${user.id}`)) {
+      supabase.from('kafes').select('id', { count: 'exact' }).eq('user_id', user.id).then(({ count }) => {
+        if (count && count >= 100) {
+          setShowMilestoneOverlay(true);
+          localStorage.setItem(`kafe_100_milestone_seen_${user.id}`, 'true');
+          
+          const duration = 5000;
+          const end = Date.now() + duration;
+          const frame = () => {
+            confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#fcd34d', '#f59e0b', '#d97706'] });
+            confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#fcd34d', '#f59e0b', '#d97706'] });
+            if (Date.now() < end) requestAnimationFrame(frame);
+          };
+          frame();
+        }
+      });
+    }
+
     if ("Notification" in window) {
       setPermissionStatus(Notification.permission);
       if (Notification.permission === 'default') {
@@ -60,7 +80,7 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
         }
       }
     }
-  }, []);
+  }, [user]);
 
   const handleDismissSession = () => {
     sessionStorage.setItem('kafe_notifications_session', 'true');
@@ -163,6 +183,8 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
 
     if (count === 100) {
       setIsHundred(true);
+      setShowMilestoneOverlay(true);
+      localStorage.setItem(`kafe_100_milestone_seen_${user.id}`, 'true');
       const duration = 3000;
       const end = Date.now() + duration;
 
@@ -198,6 +220,30 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
 
   return (
     <div className="fixed inset-0 w-full bg-gray-50/30 overflow-hidden flex flex-col pb-[125px]">
+
+      {showMilestoneOverlay && (
+        <div className="fixed inset-0 bg-gray-900/80 backdrop-blur-md z-[200] flex items-center justify-center p-6 animate-in fade-in duration-500">
+          <div className="bg-gradient-to-br from-amber-400 to-amber-600 rounded-[2.5rem] p-8 max-w-sm w-full shadow-2xl text-center transform transition-all animate-in zoom-in-95 duration-500 border border-amber-300/50">
+            <div className="w-24 h-24 bg-white/20 rounded-full mx-auto mb-6 flex items-center justify-center backdrop-blur-sm border border-white/30 shadow-inner">
+              <span className="text-5xl drop-shadow-md">👑</span>
+            </div>
+            <h2 className="text-3xl font-black text-white mb-2 tracking-tight drop-shadow-sm">
+              {currentLang === 'sq' ? 'KAFE LEGJENDË!' : 'KAFE LEGEND!'}
+            </h2>
+            <p className="text-amber-50 mb-8 font-bold leading-relaxed text-sm drop-shadow-sm">
+              {currentLang === 'sq' 
+                ? 'Urime! Keni rregjistruar 100 kafe. Keni fituar një kurorë të artë të përhershme në profilin tuaj!' 
+                : 'Congratulations! You have logged 100 kafes. You have earned a permanent golden crown on your profile!'}
+            </p>
+            <button 
+              onClick={() => setShowMilestoneOverlay(false)}
+              className="w-full py-4 bg-white text-amber-600 rounded-xl font-black shadow-xl hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all text-xs uppercase tracking-widest"
+            >
+              {currentLang === 'sq' ? 'Vazhdo' : 'Continue'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {showNotificationPrompt && (
         <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-md z-[100] flex items-center justify-center p-6 transition-all">
