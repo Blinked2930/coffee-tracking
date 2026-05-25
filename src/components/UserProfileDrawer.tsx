@@ -121,8 +121,8 @@ export default function UserProfileDrawer({ user, currentUser, getUserMap, onClo
                   {globalRank !== null && (
                     <p className="text-[10px] font-bold text-amber-500 flex items-center gap-1">
                       <Globe size={10} />
-                      {insights.total === 0 
-                        ? (lang === 'sq' ? 'I Paklasifikuar' : 'Unranked') 
+                      {insights.total === 0
+                        ? (lang === 'sq' ? 'I Paklasifikuar' : 'Unranked')
                         : `Global Rank: #${globalRank}`}
                     </p>
                   )}
