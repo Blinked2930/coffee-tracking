@@ -85,7 +85,8 @@ export default function Login({ users, onLogin }: LoginProps) {
         id: authData.user.id,
         name: formattedName,
         username: formattedUsername,
-        pin: pin
+        pin: pin,
+        created_at: new Date().toISOString()
       });
 
       if (dbError) {
@@ -99,7 +100,8 @@ export default function Login({ users, onLogin }: LoginProps) {
         id: authData.user.id,
         name: formattedName,
         username: formattedUsername,
-        pin: pin
+        pin: pin,
+        created_at: new Date().toISOString()
       };
 
       setIsLoading(false);
