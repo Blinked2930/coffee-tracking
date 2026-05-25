@@ -200,7 +200,8 @@ export default function Leaderboard({ currentUser, getUserMap }: LeaderboardProp
               className="relative group cursor-pointer" 
               onClick={() => {
                 if (isFriendOrMe) {
-                  setSelectedUser({ id: user.user_id, name: user.name, pin: '' } as User);
+                  const fullUser = getUserMap(user.user_id);
+                  setSelectedUser(fullUser || { id: user.user_id, name: user.name, pin: '' } as User);
                 }
               }}
             >
