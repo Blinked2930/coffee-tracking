@@ -56,7 +56,7 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
         if (count && count >= 100) {
           setShowMilestoneOverlay(true);
           localStorage.setItem(`kafe_100_milestone_seen_${user.id}`, 'true');
-          
+
           const duration = 5000;
           const end = Date.now() + duration;
           const frame = () => {
@@ -231,11 +231,11 @@ export default function Home({ user, onKafeLogged }: HomeProps) {
               {currentLang === 'sq' ? 'KAFE LEGJENDË!' : 'KAFE LEGEND!'}
             </h2>
             <p className="text-amber-50 mb-8 font-bold leading-relaxed text-sm drop-shadow-sm">
-              {currentLang === 'sq' 
-                ? 'Urime! Keni rregjistruar 100 kafe. Keni fituar një kurorë të artë të përhershme në profilin tuaj!' 
+              {currentLang === 'sq'
+                ? 'Urime! Keni rregjistruar 100 kafe. Keni fituar një kurorë të artë të përhershme në profilin tuaj!'
                 : 'Congratulations! You have logged 100 kafes. You have earned a permanent golden crown on your profile!'}
             </p>
-            <button 
+            <button
               onClick={() => setShowMilestoneOverlay(false)}
               className="w-full py-4 bg-white text-amber-600 rounded-xl font-black shadow-xl hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all text-xs uppercase tracking-widest"
             >
