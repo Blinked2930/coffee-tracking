@@ -145,7 +145,7 @@ export default function Leaderboard({ currentUser, getUserMap }: LeaderboardProp
           onClick={() => setScope('global')}
           className={`flex-1 pb-3 text-sm font-black transition-all border-b-2 ${scope === 'global' ? 'text-amber-600 border-amber-500' : 'text-gray-400 border-transparent hover:text-gray-600'}`}
         >
-          {lang === 'sq' ? 'Top 10 Global' : 'Top 10 Global'}
+          {lang === 'sq' ? 'Top 5 Global' : 'Top 5 Global'}
         </button>
       </div>
 

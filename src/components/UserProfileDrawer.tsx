@@ -110,6 +110,11 @@ export default function UserProfileDrawer({ user, currentUser, getUserMap, onClo
               <div>
                 <h2 className="text-2xl font-black text-gray-900 leading-tight flex items-center gap-2">
                   {user.name || 'Unknown User'}
+                  {insights.total >= 100 && (
+                    <span className="px-1.5 py-0.5 bg-yellow-100 text-yellow-800 text-[10px] font-black rounded-full uppercase tracking-widest shadow-sm">
+                      Legend
+                    </span>
+                  )}
                 </h2>
 
                 <div className="flex flex-col gap-0.5 mt-1">
@@ -126,14 +131,6 @@ export default function UserProfileDrawer({ user, currentUser, getUserMap, onClo
                         : `Global Rank: #${globalRank}`}
                     </p>
                   )}
-                  <p className="text-xs font-bold text-amber-600 tracking-wider uppercase flex items-center gap-1.5">
-                    {lang === 'sq' ? 'Ditari i Kafeve' : 'Kafe Log'}
-                    {insights.total >= 100 && (
-                      <span className="px-1.5 py-0.5 bg-yellow-100 text-yellow-800 text-[8px] font-black rounded-full uppercase tracking-widest shadow-sm">
-                        Legend
-                      </span>
-                    )}
-                  </p>
                 </div>
               </div>
             </div>
