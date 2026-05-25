@@ -18,8 +18,24 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
   const [editingLog, setEditingLog] = useState<KafeLog | null>(null);
   const [commentingOnLog, setCommentingOnLog] = useState<KafeLog | null>(null);
   const [userLogs, setUserLogs] = useState<KafeLog[]>([]);
+  const [globalRank, setGlobalRank] = useState<number | null>(null);
 
   useEffect(() => {
+    // Fetch global rank
+    const cachedGlobal = localStorage.getItem('kafe_leaderboard_global');
+    if (cachedGlobal) {
+      const scores = JSON.parse(cachedGlobal);
+      const rankIndex = scores.findIndex((s: any) => s.user_id === user.id);
+      setGlobalRank(rankIndex !== -1 ? rankIndex + 1 : 0);
+    } else {
+      supabase.from('leaderboard_scores').select('*').order('total_kafes', { ascending: false }).then(({ data }) => {
+        if (data) {
+          const rankIndex = data.findIndex((s: any) => s.user_id === user.id);
+          setGlobalRank(rankIndex !== -1 ? rankIndex + 1 : 0);
+        }
+      });
+    }
+
     supabase.from('kafes')
       .select('*, comments(count)')
       .eq('user_id', user.id)
@@ -110,6 +126,15 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
           <p className="text-xs font-bold text-gray-400 mt-1 flex items-center gap-1">
             <Clock size={12} className="text-gray-300" />
             {lang === 'sq' ? 'U bashkua në ' : 'Joined '} {joinDateStr}
+          </p>
+        )}
+
+        {globalRank !== null && (
+          <p className="text-xs font-bold text-amber-500 mt-1 flex items-center gap-1">
+            <Globe size={12} />
+            {insights.total === 0 
+              ? (lang === 'sq' ? 'I Paklasifikuar' : 'Unranked') 
+              : `Global Rank: #${globalRank}`}
           </p>
         )}
 

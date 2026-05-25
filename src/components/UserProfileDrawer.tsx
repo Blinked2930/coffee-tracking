@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from 'react';
 import { User, KafeLog } from '../types';
-import { X, Star, Coffee, Clock, MessageCircle, MapPin, CalendarDays } from 'lucide-react';
+import { X, Star, Coffee, Clock, MessageCircle, MapPin, CalendarDays, Globe } from 'lucide-react';
 import ReactionBar from './ReactionBar';
 import CommentsDrawer from './CommentsDrawer';
 import { supabase } from '../lib/supabase';
@@ -16,12 +16,28 @@ interface UserProfileDrawerProps {
 export default function UserProfileDrawer({ user, currentUser, getUserMap, onClose }: UserProfileDrawerProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [userLogs, setUserLogs] = useState<KafeLog[]>([]);
+  const [globalRank, setGlobalRank] = useState<number | null>(null);
   const [commentingOnLog, setCommentingOnLog] = useState<KafeLog | null>(null);
 
   const languageContext = useLanguage();
   const lang = languageContext?.lang || 'en';
 
   useEffect(() => {
+    // Fetch global rank
+    const cachedGlobal = localStorage.getItem('kafe_leaderboard_global');
+    if (cachedGlobal) {
+      const scores = JSON.parse(cachedGlobal);
+      const rankIndex = scores.findIndex((s: any) => s.user_id === user?.id);
+      setGlobalRank(rankIndex !== -1 ? rankIndex + 1 : 0);
+    } else if (user?.id) {
+      supabase.from('leaderboard_scores').select('*').order('total_kafes', { ascending: false }).then(({ data }) => {
+        if (data) {
+          const rankIndex = data.findIndex((s: any) => s.user_id === user.id);
+          setGlobalRank(rankIndex !== -1 ? rankIndex + 1 : 0);
+        }
+      });
+    }
+
     if (!user?.id) return; // 🚀 FIX: Safely exit if user is somehow undefined
 
     supabase.from('kafes')
@@ -102,6 +118,14 @@ export default function UserProfileDrawer({ user, currentUser, getUserMap, onClo
                     {lang === 'sq' ? 'U bashkua në ' : 'Joined '}
                     {user.created_at ? new Date(user.created_at).toLocaleDateString(lang === 'sq' ? 'sq-AL' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Unknown Date'}
                   </p>
+                  {globalRank !== null && (
+                    <p className="text-[10px] font-bold text-amber-500 flex items-center gap-1">
+                      <Globe size={10} />
+                      {insights.total === 0 
+                        ? (lang === 'sq' ? 'I Paklasifikuar' : 'Unranked') 
+                        : `Global Rank: #${globalRank}`}
+                    </p>
+                  )}
                   <p className="text-xs font-bold text-amber-600 tracking-wider uppercase flex items-center gap-1.5">
                     {lang === 'sq' ? 'Ditari i Kafeve' : 'Kafe Log'}
                     {insights.total >= 100 && (

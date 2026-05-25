@@ -103,7 +103,7 @@ export default function Leaderboard({ currentUser, getUserMap }: LeaderboardProp
   if (scope === 'friends') {
     visibleUsers = baseScores.filter(u => acceptedFriendIds.includes(u.user_id) || u.user_id === currentUser.id);
   } else {
-    visibleUsers = baseScores.slice(0, 10);
+    visibleUsers = baseScores.slice(0, 5);
   }
 
   const maxCount = Math.max(...visibleUsers.map(u => Number(u.total_kafes) || 0), 1);
