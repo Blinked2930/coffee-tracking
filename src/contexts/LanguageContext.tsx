@@ -39,6 +39,7 @@ const translations: Record<Language, Record<string, string>> = {
     leaderboard: 'Leaderboard',
     leaderboardSub: 'Who is vibrating the most?',
     otherType: 'Other',
+    brewingFeed: 'Brewing fresh kafes...',
     
     // Coffees
     turkish: 'Turkish',
@@ -77,6 +78,7 @@ const translations: Record<Language, Record<string, string>> = {
     leaderboard: 'Tabela e Liderëve',
     leaderboardSub: 'Kush po dridhet më shumë?',
     otherType: 'Tjetër',
+    brewingFeed: 'Po përgatisim kafe të reja...',
     
     // Coffees
     turkish: 'Kafe Turke',

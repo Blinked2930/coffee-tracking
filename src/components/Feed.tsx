@@ -16,9 +16,10 @@ interface FeedProps {
   onLoadMore: () => void;
   hasMore: boolean;
   onUpdateCommentCount?: (kafeId: string, delta: number) => void; 
+  isFetching?: boolean;
 }
 
-export default function Feed({ logs, getUserMap, currentUser, onLoadMore, hasMore, onUpdateCommentCount }: FeedProps) {
+export default function Feed({ logs, getUserMap, currentUser, onLoadMore, hasMore, onUpdateCommentCount, isFetching }: FeedProps) {
   const { t } = useLanguage();
   const [editingLog, setEditingLog] = useState<KafeLog | null>(null);
   const [commentingOnLog, setCommentingOnLog] = useState<KafeLog | null>(null);
@@ -55,6 +56,16 @@ export default function Feed({ logs, getUserMap, currentUser, onLoadMore, hasMor
           <Users size={18} />
         </button>
       </div>
+
+      {isFetching && (
+        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 flex items-center justify-center gap-2.5 py-3 px-6 bg-white border-2 border-amber-200 rounded-full text-amber-800 text-xs font-black tracking-wider uppercase shadow-xl shadow-amber-900/10">
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+          </span>
+          <span className="animate-pulse whitespace-nowrap">{t('brewingFeed')} ☕️</span>
+        </div>
+      )}
 
       {visibleLogs.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">

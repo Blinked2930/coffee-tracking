@@ -15,6 +15,7 @@ function App() {
   const [activeTab, setActiveTab] = useState<'home' | 'feed' | 'leaderboard' | 'profile'>('home');
   const [logs, setLogs] = useState<KafeLog[]>([]);
   const [users, setUsers] = useState<User[]>([]);
+  const [isFetchingLogs, setIsFetchingLogs] = useState(false);
   
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
@@ -93,26 +94,31 @@ function App() {
   }, []);
 
   const fetchLogs = async (pageNum = 0, isInitial = false) => {
-    const { data } = await supabase
-      .from('kafes')
-      .select('*, comments(count)')
-      .order('created_at', { ascending: false })
-      .range(pageNum * PAGE_SIZE, (pageNum + 1) * PAGE_SIZE - 1);
-      
-    if (data) {
-      const formattedData = data.map((item: any) => ({
-        ...item,
-        comment_count: item.comments?.[0]?.count || 0
-      }));
+    setIsFetchingLogs(true);
+    try {
+      const { data } = await supabase
+        .from('kafes')
+        .select('*, comments(count)')
+        .order('created_at', { ascending: false })
+        .range(pageNum * PAGE_SIZE, (pageNum + 1) * PAGE_SIZE - 1);
+        
+      if (data) {
+        const formattedData = data.map((item: any) => ({
+          ...item,
+          comment_count: item.comments?.[0]?.count || 0
+        }));
 
-      if (isInitial || pageNum === 0) {
-        setLogs(formattedData as KafeLog[]);
-        localStorage.setItem('kafe_logs_cache', JSON.stringify(formattedData));
-      } else {
-        setLogs(prev => [...prev, ...(formattedData as KafeLog[])]);
+        if (isInitial || pageNum === 0) {
+          setLogs(formattedData as KafeLog[]);
+          localStorage.setItem('kafe_logs_cache', JSON.stringify(formattedData));
+        } else {
+          setLogs(prev => [...prev, ...(formattedData as KafeLog[])]);
+        }
+        
+        setHasMore(data.length === PAGE_SIZE);
       }
-      
-      setHasMore(data.length === PAGE_SIZE);
+    } finally {
+      setIsFetchingLogs(false);
     }
   };
 
@@ -181,6 +187,7 @@ function App() {
             onLoadMore={handleLoadMore} 
             hasMore={hasMore} 
             onUpdateCommentCount={handleUpdateCommentCount}
+            isFetching={isFetchingLogs}
           />
         )}
         
