@@ -71,3 +71,12 @@ export default defineConfig([
   },
 ])
 ```
+
+## Tests
+
+```bash
+npm install
+npm test
+```
+
+They cover who gets which notification, the leaderboard, the feed, friends and reactions, with stand-ins for Supabase and push.
