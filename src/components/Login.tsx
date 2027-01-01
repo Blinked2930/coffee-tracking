@@ -85,7 +85,6 @@ export default function Login({ users, onLogin }: LoginProps) {
         id: authData.user.id,
         name: formattedName,
         username: formattedUsername,
-        pin: pin,
         created_at: new Date().toISOString()
       });
 
@@ -100,7 +99,6 @@ export default function Login({ users, onLogin }: LoginProps) {
         id: authData.user.id,
         name: formattedName,
         username: formattedUsername,
-        pin: pin,
         created_at: new Date().toISOString()
       };
 

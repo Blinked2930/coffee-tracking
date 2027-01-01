@@ -35,6 +35,7 @@ export function fakeSupabase(tables: Tables) {
       },
       order: (c: string, { ascending = true } = {}) => { sort = (a, b) => (a[c] < b[c] ? -1 : 1) * (ascending ? 1 : -1); return q },
       limit: () => q,
+      range: () => q,
       single: () => { single = true; return q },
       then: (ok: any, no: any) => Promise.resolve().then(run).then(ok, no),
     }

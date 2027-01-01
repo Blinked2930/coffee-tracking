@@ -1,10 +1,11 @@
 import { useMemo, useState, useEffect } from 'react';
 import { User, KafeLog } from '../types';
-import { LogOut, Globe, Coffee, Clock, Zap, MessageCircle, MapPin, Pencil, Share as ShareIcon } from 'lucide-react';
+import { KeyRound, LogOut, Globe, Coffee, Clock, Zap, MessageCircle, MapPin, Pencil, Share as ShareIcon } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import EditKafeModal from './EditKafeModal';
 import ReactionBar from './ReactionBar';
 import CommentsDrawer from './CommentsDrawer';
+import ChangePinModal from './ChangePinModal';
 import { supabase } from '../lib/supabase';
 
 interface ProfileProps {
@@ -18,6 +19,7 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
   const [editingLog, setEditingLog] = useState<KafeLog | null>(null);
   const [commentingOnLog, setCommentingOnLog] = useState<KafeLog | null>(null);
   const [userLogs, setUserLogs] = useState<KafeLog[]>([]);
+  const [isChangingPin, setIsChangingPin] = useState(false);
   const [globalRank, setGlobalRank] = useState<number | null>(null);
 
   useEffect(() => {
@@ -199,12 +201,20 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
         </button>
 
         <button
+          onClick={() => setIsChangingPin(true)}
+          className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-white text-gray-700 border border-gray-100 rounded-2xl font-black uppercase tracking-widest active:scale-95 transition-all text-xs"
+        >
+          <KeyRound size={16} /> {lang === 'sq' ? 'Ndrysho PIN-in' : 'Change PIN'}
+        </button>
+
+        <button
           onClick={onLogout}
           className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-red-50 text-red-600 rounded-2xl font-black uppercase tracking-widest active:scale-95 transition-all text-xs"
         >
           <LogOut size={16} /> {lang === 'sq' ? 'Dilni' : 'Log Out'}
         </button>
       </div>
+      {isChangingPin && <ChangePinModal onClose={() => setIsChangingPin(false)} />}
 
       <div>
         <h3 className="text-lg font-black text-gray-900 mb-4 px-2 flex items-center gap-2">

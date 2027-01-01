@@ -7,7 +7,7 @@ import Leaderboard from './components/Leaderboard';
 import Profile from './components/Profile';
 import InstallPrompt from './components/InstallPrompt';
 import LeaderboardAnnouncement from './components/LeaderboardAnnouncement';
-import { User, KafeLog } from './types';
+import { User, KafeLog, USER_COLUMNS } from './types';
 import { supabase } from './lib/supabase';
 
 function App() {
@@ -24,7 +24,7 @@ function App() {
     const cachedUsers = localStorage.getItem('kafe_users_cache');
     if (cachedUsers) setUsers(JSON.parse(cachedUsers));
     
-    supabase.from('users').select('*').then(({ data }) => {
+    supabase.from('users').select(USER_COLUMNS).then(({ data }) => {
       if (data) {
         setUsers(data as User[]);
         localStorage.setItem('kafe_users_cache', JSON.stringify(data));
@@ -34,14 +34,22 @@ function App() {
     const savedUserStr = localStorage.getItem('kafe_user');
     
     if (savedUserStr) {
-      const savedUser = JSON.parse(savedUserStr);
-      setCurrentUser(savedUser); 
+      // Older versions kept the PIN on the phone. It is used at most once more, then removed.
+      const { pin: oldPin, ...savedUser } = JSON.parse(savedUserStr);
+      const forgetPin = () => localStorage.setItem('kafe_user', JSON.stringify(savedUser));
+      setCurrentUser(savedUser);
       
       const cachedLogs = localStorage.getItem('kafe_logs_cache');
       if (cachedLogs) setLogs(JSON.parse(cachedLogs));
 
-      supabase.auth.getSession().then(async ({ data: { session } }) => {
-        if (!session && savedUser.pin) {
+      supabase.auth.getSession().then(async ({ data: { session }, error }) => {
+        if (session) {
+          forgetPin();
+        } else if (error?.name === 'AuthRetryableFetchError') {
+          return; // No connection, so try again next time.
+        } else if (!oldPin) {
+          handleLogout();
+        } else {
           let uname = savedUser.username;
           if (!uname) {
             const { data } = await supabase.from('users').select('username').eq('id', savedUser.id).single();
@@ -49,11 +57,12 @@ function App() {
           }
           
           if (uname) {
-            await supabase.auth.signInWithPassword({
+            const { error: signInError } = await supabase.auth.signInWithPassword({
               email: `${uname.toLowerCase()}@kafe.com`,
-              password: `${savedUser.pin}kafe`
+              password: `${oldPin}kafe`
             });
-            console.log("Phantom Bridge Successful: Secure session generated.");
+            if (!signInError) forgetPin();
+            else if (signInError.status === 400) handleLogout(); // The PIN was changed.
           } else {
             handleLogout(); 
           }
@@ -128,7 +137,7 @@ function App() {
     localStorage.setItem('kafe_user', JSON.stringify(user));
     
     // Refresh the public user list so the new signup is visible
-    supabase.from('users').select('*').then(({ data }) => {
+    supabase.from('users').select(USER_COLUMNS).then(({ data }) => {
       if (data) {
         setUsers(data as User[]);
         localStorage.setItem('kafe_users_cache', JSON.stringify(data));

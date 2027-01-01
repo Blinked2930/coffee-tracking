@@ -201,7 +201,7 @@ export default function Leaderboard({ currentUser, getUserMap }: LeaderboardProp
               onClick={() => {
                 if (isFriendOrMe) {
                   const fullUser = getUserMap(user.user_id);
-                  setSelectedUser(fullUser || { id: user.user_id, name: user.name, pin: '' } as User);
+                  setSelectedUser(fullUser || { id: user.user_id, name: user.name, created_at: '' } as User);
                 }
               }}
             >

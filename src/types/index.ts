@@ -4,6 +4,9 @@ export type User = {
   created_at: string;
 };
 
+// Name the columns instead of using *, so nothing private is ever sent to every phone.
+export const USER_COLUMNS = 'id, name, username, created_at';
+
 export type KafeType = 'dublo' | 'kafe' | 'turkish kafe' | 'macchiato' | 'cappicino' | 'macchiato_cappicino' | 'freddo' | 'cai' | 'bottled_energy' | 'canned_coffee' | 'energy_drink' | 'other';
 
 export type KafeLog = {
