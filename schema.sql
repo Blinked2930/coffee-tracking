@@ -4,22 +4,12 @@
 CREATE TABLE IF NOT EXISTS users (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   name TEXT NOT NULL UNIQUE,
-  pin TEXT NOT NULL,
+  username TEXT UNIQUE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- Insert the 8 hardcoded users with a default PIN (1234) for now
--- These can be modified later in the database
-INSERT INTO users (name, pin) VALUES 
-  ('Alice', '1234'),
-  ('Bob', '1234'),
-  ('Charlie', '1234'),
-  ('David', '1234'),
-  ('Eve', '1234'),
-  ('Frank', '1234'),
-  ('Grace', '1234'),
-  ('Heidi', '1234')
-ON CONFLICT (name) DO NOTHING;
+-- PINs are never stored here: anyone can read this table.
+-- Supabase Auth keeps a hash of each one.
 
 -- Create kafes table
 CREATE TABLE IF NOT EXISTS kafes (
@@ -33,7 +23,8 @@ CREATE TABLE IF NOT EXISTS kafes (
 );
 
 -- Enable RLS and setup permissive policies for our simple application
--- Since the app relies on a custom PIN frontend login, we allow anon key access.
+-- The login screen looks people up before they sign in, so anyone can read users.
+-- Don't add private columns to it.
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Allow anon read users" ON users FOR SELECT USING (true);
 

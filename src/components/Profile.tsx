@@ -1,10 +1,11 @@
 import { useMemo, useState, useEffect } from 'react';
 import { User, KafeLog } from '../types';
-import { LogOut, Globe, Coffee, Clock, Zap, MessageCircle, MapPin, Pencil, Share as ShareIcon } from 'lucide-react';
+import { LogOut, Globe, KeyRound, Coffee, Clock, Zap, MessageCircle, MapPin, Pencil, Share as ShareIcon } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import EditKafeModal from './EditKafeModal';
 import ReactionBar from './ReactionBar';
 import CommentsDrawer from './CommentsDrawer';
+import ChangePinModal from './ChangePinModal';
 import { supabase } from '../lib/supabase';
 
 interface ProfileProps {
@@ -18,6 +19,7 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
   const [editingLog, setEditingLog] = useState<KafeLog | null>(null);
   const [commentingOnLog, setCommentingOnLog] = useState<KafeLog | null>(null);
   const [userLogs, setUserLogs] = useState<KafeLog[]>([]);
+  const [isChangingPin, setIsChangingPin] = useState(false);
   const [globalRank, setGlobalRank] = useState<number | null>(null);
 
   useEffect(() => {
@@ -199,6 +201,16 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
         </button>
 
         <button
+          onClick={() => setIsChangingPin(true)}
+          className="w-full flex items-center justify-between px-6 py-4 bg-white border border-gray-100 shadow-sm rounded-2xl active:scale-95 transition-all"
+        >
+          <span className="font-black text-gray-700 text-sm uppercase tracking-widest">
+            {lang === 'sq' ? 'Ndrysho PIN-in' : 'Change PIN'}
+          </span>
+          <KeyRound size={16} className="text-amber-600" />
+        </button>
+
+        <button
           onClick={onLogout}
           className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-red-50 text-red-600 rounded-2xl font-black uppercase tracking-widest active:scale-95 transition-all text-xs"
         >
@@ -299,6 +311,8 @@ export default function Profile({ user, getUserMap, onLogout }: ProfileProps) {
           )}
         </div>
       </div>
+
+      {isChangingPin && <ChangePinModal user={user} onClose={() => setIsChangingPin(false)} />}
 
       {editingLog && <EditKafeModal log={editingLog} onClose={() => setEditingLog(null)} />}
 

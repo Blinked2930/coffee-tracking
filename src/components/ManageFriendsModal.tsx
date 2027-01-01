@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { User } from '../types';
+import { USER_COLUMNS } from '../lib/account';
 import { X, Search, UserPlus, Check, UserMinus, ShieldAlert } from 'lucide-react';
 import clsx from 'clsx';
 
@@ -19,7 +20,7 @@ export default function ManageFriendsModal({ currentUser, onClose }: Props) {
   const [userToUnfriend, setUserToUnfriend] = useState<User | null>(null);
 
   useEffect(() => {
-    supabase.from('users').select('*').then(({ data }) => {
+    supabase.from('users').select(USER_COLUMNS).then(({ data }) => {
       if (data) setAllUsers(data.filter(u => u.id !== currentUser.id && u.name !== 'Ghost' && u.name !== 'TestUser'));
     });
     fetchFriendships();

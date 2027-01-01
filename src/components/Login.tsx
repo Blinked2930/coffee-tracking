@@ -3,6 +3,7 @@ import { Coffee, AtSign, ShieldAlert, X, Globe } from 'lucide-react';
 import { User } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
 import { supabase } from '../lib/supabase';
+import { NEW_PIN_LENGTH, loginEmail, loginPassword } from '../lib/account';
 
 interface LoginProps {
   users: User[];
@@ -44,6 +45,13 @@ export default function Login({ users, onLogin }: LoginProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (pin.length === 0) return;
+    if (isSignUp && pin.length !== NEW_PIN_LENGTH) {
+      showError(
+        localLang === 'sq' ? "PIN shumë i shkurtër" : "PIN too short",
+        localLang === 'sq' ? `Zgjidhni një PIN me ${NEW_PIN_LENGTH} shifra.` : `Choose a PIN with ${NEW_PIN_LENGTH} digits.`
+      );
+      return;
+    }
     setIsLoading(true);
 
     if (isSignUp) {
@@ -67,8 +75,8 @@ export default function Login({ users, onLogin }: LoginProps) {
         return;
       }
 
-      const hiddenEmail = `${formattedUsername}@kafe.com`;
-      const hiddenPassword = `${pin}kafe`;
+      const hiddenEmail = loginEmail(formattedUsername);
+      const hiddenPassword = loginPassword(pin);
 
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: hiddenEmail,
@@ -85,7 +93,6 @@ export default function Login({ users, onLogin }: LoginProps) {
         id: authData.user.id,
         name: formattedName,
         username: formattedUsername,
-        pin: pin,
         created_at: new Date().toISOString()
       });
 
@@ -100,7 +107,6 @@ export default function Login({ users, onLogin }: LoginProps) {
         id: authData.user.id,
         name: formattedName,
         username: formattedUsername,
-        pin: pin,
         created_at: new Date().toISOString()
       };
 
@@ -129,8 +135,8 @@ export default function Login({ users, onLogin }: LoginProps) {
         return;
       }
 
-      const hiddenEmail = `${(match as any).username.toLowerCase()}@kafe.com`;
-      const hiddenPassword = `${pin}kafe`;
+      const hiddenEmail = loginEmail((match as any).username);
+      const hiddenPassword = loginPassword(pin);
       
       const { error } = await supabase.auth.signInWithPassword({
         email: hiddenEmail,
@@ -262,11 +268,11 @@ export default function Login({ users, onLogin }: LoginProps) {
                 type="password"
                 inputMode="numeric"
                 pattern="[0-9]*"
-                maxLength={4}
+                maxLength={NEW_PIN_LENGTH}
                 value={pin}
-                onChange={(e) => setPin(e.target.value)}
-                className="w-full px-5 py-4 rounded-2xl bg-gray-50 border border-transparent focus:bg-white focus:border-amber-200 focus:ring-4 focus:ring-amber-500/10 outline-none transition-all text-center tracking-[1em] text-2xl font-black text-gray-900 placeholder:text-gray-300"
-                placeholder="••••"
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+                className="w-full px-5 py-4 rounded-2xl bg-gray-50 border border-transparent focus:bg-white focus:border-amber-200 focus:ring-4 focus:ring-amber-500/10 outline-none transition-all text-center tracking-[0.6em] text-2xl font-black text-gray-900 placeholder:text-gray-300"
+                placeholder={'•'.repeat(NEW_PIN_LENGTH)}
                 required
               />
             </div>

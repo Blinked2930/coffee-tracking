@@ -9,6 +9,7 @@ import InstallPrompt from './components/InstallPrompt';
 import LeaderboardAnnouncement from './components/LeaderboardAnnouncement';
 import { User, KafeLog } from './types';
 import { supabase } from './lib/supabase';
+import { USER_COLUMNS, forgetSavedPins, isSignedOut } from './lib/account';
 
 function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -21,10 +22,12 @@ function App() {
   const PAGE_SIZE = 20;
 
   useEffect(() => {
+    forgetSavedPins();
+
     const cachedUsers = localStorage.getItem('kafe_users_cache');
     if (cachedUsers) setUsers(JSON.parse(cachedUsers));
     
-    supabase.from('users').select('*').then(({ data }) => {
+    supabase.from('users').select(USER_COLUMNS).then(({ data }) => {
       if (data) {
         setUsers(data as User[]);
         localStorage.setItem('kafe_users_cache', JSON.stringify(data));
@@ -40,24 +43,9 @@ function App() {
       const cachedLogs = localStorage.getItem('kafe_logs_cache');
       if (cachedLogs) setLogs(JSON.parse(cachedLogs));
 
-      supabase.auth.getSession().then(async ({ data: { session } }) => {
-        if (!session && savedUser.pin) {
-          let uname = savedUser.username;
-          if (!uname) {
-            const { data } = await supabase.from('users').select('username').eq('id', savedUser.id).single();
-            uname = data?.username;
-          }
-          
-          if (uname) {
-            await supabase.auth.signInWithPassword({
-              email: `${uname.toLowerCase()}@kafe.com`,
-              password: `${savedUser.pin}kafe`
-            });
-            console.log("Phantom Bridge Successful: Secure session generated.");
-          } else {
-            handleLogout(); 
-          }
-        }
+      // Saved details without a session can't post anything, so ask for the PIN again.
+      supabase.auth.getSession().then((result) => {
+        if (isSignedOut(result)) clearAccount();
       });
       
       fetchLogs(0, true);
@@ -87,7 +75,12 @@ function App() {
       })
       .subscribe();
       
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') clearAccount();
+    });
+
     return () => {
+      subscription.unsubscribe();
       supabase.removeChannel(channel);
     };
   }, []);
@@ -128,7 +121,7 @@ function App() {
     localStorage.setItem('kafe_user', JSON.stringify(user));
     
     // Refresh the public user list so the new signup is visible
-    supabase.from('users').select('*').then(({ data }) => {
+    supabase.from('users').select(USER_COLUMNS).then(({ data }) => {
       if (data) {
         setUsers(data as User[]);
         localStorage.setItem('kafe_users_cache', JSON.stringify(data));
@@ -138,13 +131,17 @@ function App() {
     fetchLogs(0, true);
   };
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut(); 
+  const clearAccount = () => {
     setCurrentUser(null);
     localStorage.removeItem('kafe_user');
     localStorage.removeItem('kafe_logs_cache');
     localStorage.removeItem('kafe_users_cache');
     setActiveTab('home');
+  };
+
+  const handleLogout = async () => {
+    clearAccount();
+    await supabase.auth.signOut();
   };
 
   const handleUpdateCommentCount = (kafeId: string, delta: number) => {
